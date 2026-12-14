@@ -19,23 +19,28 @@ def get_connection():
     )
 
 def insert_transaction(description, amount, category, transaction_type):
+   conn = None
    try:
      conn = get_connection()
      with conn:
        with conn.cursor() as cur:
         cur.execute(
         """INSERT INTO transactions (description, amount, category, transaction_type)
-        VALUES (%s, %s, %s, %s);""",
+        VALUES (%s, %s, %s, %s)
+        RETURNING id, description, amount, category, transaction_type, created_at;""",
         (description, amount, category, transaction_type)
         )
-        return True
+        return cur.fetchone()
    except psycopg.Error as error:
       print("Erro ao inserir transação", error)
       return False
-
+   finally:
+      if conn is not None:
+         conn.close()
 
 
 def get_transactions():
+    conn = None
     try:
         conn = get_connection()
         with conn:
@@ -46,9 +51,12 @@ def get_transactions():
     except psycopg.Error as error:
         print("Erro ao buscar transações", error)
         return None
-
+    finally:
+       if conn is not None:
+           conn.close()
 
 def update_transaction(transaction_id, description, amount, category, transaction_type):
+    conn = None
     try:
         conn = get_connection()
         with conn:
@@ -65,8 +73,12 @@ def update_transaction(transaction_id, description, amount, category, transactio
     except psycopg.Error as error:
         print("Erro ao atualizar transação", error)
         return None
+    finally:
+       if conn is not None:
+          conn.close()
 
 def delete_transaction(transaction_id):
+  conn = None
   try:
     conn = get_connection()
     with conn:
@@ -81,4 +93,7 @@ def delete_transaction(transaction_id):
   except psycopg.Error as error:
         print("Erro ao deletar transação", error)
         return None
+  finally:
+     if conn is not None:
+        conn.close()
 
