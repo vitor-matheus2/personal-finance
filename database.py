@@ -10,6 +10,11 @@ password = os.getenv("DB_PASSWORD")
 
 
 def get_connection():
+    database_url = os.getenv("DATABASE_URL")
+
+    if database_url:
+        return psycopg.connect(database_url)
+
     return psycopg.connect(
         host=host,
         port=port,
@@ -17,6 +22,7 @@ def get_connection():
         user=user,
         password=password
     )
+
 
 def insert_transaction(description, amount, category, transaction_type):
    conn = None
