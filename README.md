@@ -1,35 +1,47 @@
 # Personal Finance API
 
-A personal finance REST API built with Python, FastAPI, and PostgreSQL. The application allows users to manage income and expense transactions through HTTP endpoints.
+A RESTful API for personal finance management, built with Python, FastAPI, and PostgreSQL. It provides endpoints to create, retrieve, update, and delete income and expense transactions, with data validation, automated testing, and cloud deployment.
+
+**Live API:** https://personal-finance-uhsd.onrender.com  
+**Interactive Documentation:** https://personal-finance-uhsd.onrender.com/docs  
+**Repository:** https://github.com/vitor-matheus2/personal-finance
 
 ## Features
 
 - Create income and expense transactions.
-- List registered transactions.
+- Retrieve all registered transactions.
 - Update existing transactions.
 - Delete transactions.
-- Validate incoming data using Pydantic.
-- Store transaction data in PostgreSQL.
+- Validate request data using Pydantic.
+- Persist transaction data in PostgreSQL.
 - Handle HTTP errors and invalid requests.
 - Automated unit, integration, and API tests.
+- Continuous Integration with GitHub Actions.
+- Cloud deployment with Render and Neon PostgreSQL.
 
 ## Technologies
 
-- Python 3.13
-- FastAPI
-- PostgreSQL
-- Psycopg 3
-- Pydantic
-- python-dotenv
-- Pytest
-- pytest-cov
-- HTTPX
-- Git and GitHub
+- **Python 3.13** — Backend programming language.
+- **FastAPI** — REST API framework.
+- **PostgreSQL** — Relational database.
+- **Psycopg 3** — PostgreSQL database adapter.
+- **Pydantic** — Data validation and schemas.
+- **python-dotenv** — Environment variable management.
+- **Pytest** — Automated testing.
+- **pytest-cov** — Test coverage measurement.
+- **HTTPX** — API testing.
+- **Git and GitHub** — Version control and repository hosting.
+- **GitHub Actions** — Continuous Integration (CI).
+- **Render** — API hosting and deployment.
+- **Neon** — Managed PostgreSQL hosting.
 
 ## Project Structure
 
 ```text
-portifolio-1/
+personal-finance/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── tests/
 │   ├── conftest.py
 │   ├── test_api.py
@@ -40,6 +52,7 @@ portifolio-1/
 ├── database.py
 ├── main.py
 ├── schema.py
+├── requirements.txt
 └── README.md
 ```
 
@@ -81,15 +94,15 @@ Linux/macOS:
 source .venv/bin/activate
 ```
 
-4. Install dependencies:
+4. Install project dependencies:
 
 ```bash
-pip install "psycopg[binary]" python-dotenv fastapi uvicorn pydantic pytest pytest-cov httpx
+pip install -r requirements.txt
 ```
 
 ## Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root with your PostgreSQL credentials:
 
 ```env
 DB_HOST=localhost
@@ -99,7 +112,9 @@ DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-Use your own PostgreSQL credentials. Never commit your `.env` file or expose database passwords.
+For production, the application uses the `DATABASE_URL` environment variable to connect to the hosted PostgreSQL database.
+
+Never commit your `.env` file or expose database credentials.
 
 ## Database Setup
 
@@ -110,7 +125,7 @@ CREATE DATABASE personal_finance;
 CREATE DATABASE personal_finance_test;
 ```
 
-Create the following table in **both databases**:
+Create the following table in both databases:
 
 ```sql
 CREATE TABLE transactions (
@@ -123,9 +138,9 @@ CREATE TABLE transactions (
 );
 ```
 
-The test configuration uses `personal_finance_test` to isolate automated tests from the main database.
+The test configuration uses `personal_finance_test` to isolate automated tests from the main application database.
 
-## Running the API
+## Running the API Locally
 
 Start the development server:
 
@@ -150,14 +165,14 @@ http://127.0.0.1:8000/docs
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | Check API status |
-| GET | `/transactions` | List all transactions |
+| GET | `/transactions` | Retrieve all transactions |
 | POST | `/transactions` | Create a transaction |
 | PUT | `/transactions/{transaction_id}` | Update a transaction |
 | DELETE | `/transactions/{transaction_id}` | Delete a transaction |
 
-### Example: Create a transaction
+### Example: Create a Transaction
 
-Request:
+**Request:**
 
 ```json
 {
@@ -186,8 +201,33 @@ Run tests with coverage:
 pytest -v --cov=database --cov=main --cov=schema --cov-report=term-missing
 ```
 
-The project currently has 100% test coverage across `database.py`, `main.py`, and `schema.py`.
+The project currently includes 32 automated tests covering API endpoints, database operations, and integration scenarios.
 
-## Project Status
+The latest local coverage measurement reached 100% across `database.py`, `main.py`, and `schema.py`.
 
-This project is part of my backend development learning journey, focused on building REST APIs, database integration, data validation, and automated testing with Python.
+## Continuous Integration
+
+GitHub Actions automatically runs the automated test suite when code is pushed to the `main` branch or when a pull request targets `main`.
+
+The CI workflow:
+
+1. Checks out the repository.
+2. Sets up Python 3.13.
+3. Starts a PostgreSQL 16 service.
+4. Installs project dependencies.
+5. Creates the test database table.
+6. Runs automated tests and generates a coverage report.
+
+## Deployment
+
+The API is deployed on Render and uses Neon as its managed PostgreSQL database provider.
+
+- **Application hosting:** Render
+- **Database hosting:** Neon PostgreSQL
+- **Production database connection:** Configured through the `DATABASE_URL` environment variable.
+
+The application is publicly accessible through the live API URL and its interactive Swagger documentation.
+
+## Project Goals
+
+This project demonstrates practical backend development skills, including REST API design, relational database integration, data validation, automated testing, continuous integration, environment configuration, and cloud deployment.
